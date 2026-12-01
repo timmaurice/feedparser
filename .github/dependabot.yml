@@ -13,6 +13,12 @@ updates:
       default-days: 7
     labels:
       - "dependencies"
+    # One PR for all actions: codeql-action's init/autobuild/analyze must share a version,
+    # so separate PRs each fail CI on their own.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
