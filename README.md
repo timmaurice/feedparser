@@ -12,6 +12,8 @@ RSS feed custom component for [Home Assistant](https://www.home-assistant.io/) w
 [![Discord][discord-shield]][discord]
 [![Community Forum][forum-shield]][forum]
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
 [![Marketplace / HACS](https://img.shields.io/badge/Marketplace%20%2F%20HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/marketplace/)
@@ -27,6 +29,8 @@ This integration is not in the default catalog, so it is added as a custom repos
 1. Open HACS, choose **⋮** → **Custom repositories** and add `https://github.com/timmaurice/feedparser` with the type **Integration**, or use the button above.
 2. Open **A better Feedparser** and click **Download**.
 3. Restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
