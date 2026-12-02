@@ -109,16 +109,19 @@ def device_info(config: FeedParserConfig, entry_id: str) -> DeviceInfo:
     Manufacturer and model stay generic: a feed has a publisher, not a vendor,
     and the integration is not a service provider whose name belongs there.
     """
-    info = DeviceInfo(
+    # Passed to the constructor, not set afterwards: since 2026.12 DeviceInfo is a
+    # dataclass, and writing it like a dict is deprecated.
+    url = {}
+    if urlparse(config.feed_url).scheme in WEB_SCHEMES:
+        url["configuration_url"] = config.feed_url
+    return DeviceInfo(
         identifiers={(DOMAIN, entry_id)},
         entry_type=DeviceEntryType.SERVICE,
         name=config.name,
         manufacturer="RSS",
         model="Feed",
+        **url,
     )
-    if urlparse(config.feed_url).scheme in WEB_SCHEMES:
-        info["configuration_url"] = config.feed_url
-    return info
 
 
 async def async_setup_platform(

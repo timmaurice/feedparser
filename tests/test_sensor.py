@@ -250,7 +250,7 @@ def test_a_ui_sensor_keeps_the_device_name(feed: FeedSource) -> None:
     )
     assert translated.name is None
     assert sensor.device_info is not None
-    assert sensor.device_info["name"] == feed.name
+    assert sensor.device_info.name == feed.name
 
 
 def test_a_yaml_sensor_keeps_its_configured_name(feed: FeedSource) -> None:

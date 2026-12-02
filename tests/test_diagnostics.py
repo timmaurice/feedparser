@@ -176,7 +176,7 @@ def test_a_ui_sensor_is_grouped_under_a_device() -> None:
     )
     assert sensor.unique_id == ENTRY_ID
     assert sensor.device_info is not None
-    assert sensor.device_info == {
+    assert sensor.device_info.as_dict() == {
         "identifiers": {(DOMAIN, ENTRY_ID)},
         # A feed is a web service, so its device is listed as one.
         "entry_type": DeviceEntryType.SERVICE,
@@ -191,9 +191,9 @@ def test_a_ui_sensor_is_grouped_under_a_device() -> None:
 
 def test_a_file_feed_gets_no_configuration_url() -> None:
     """Test that only a URL a browser can open reaches the device page."""
-    assert "configuration_url" not in device_info(parser_config(), ENTRY_ID)
+    assert "configuration_url" not in device_info(parser_config(), ENTRY_ID).as_dict()
     web = device_info(parser_config(feed_url="https://example.com/f.xml"), ENTRY_ID)
-    assert web["configuration_url"] == "https://example.com/f.xml"
+    assert web.configuration_url == "https://example.com/f.xml"
 
 
 def test_diagnostics_survive_an_entry_that_never_set_up() -> None:
