@@ -251,3 +251,26 @@ def test_unescaping_a_text_key_does_not_surface_markup() -> None:
     entry = parse_feed(DOUBLE_ESCAPED_FEED, config()).entries[0]
     assert_clean(entry["title"])
     assert "Real text." in entry["title"]
+
+
+QUERY_STRING_FEED = """<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <title>Query strings</title>
+  <item>
+    <title>Item</title>
+    <guid>https://x.example/a?id=1&amp;region=nrw&amp;param=2</guid>
+    <comments>https://x.example/c?p=1&amp;timestamp=5</comments>
+  </item>
+</channel></rss>
+"""
+
+
+def test_a_query_string_in_a_text_key_keeps_its_parameters() -> None:
+    """Test that `&region=` in a guid does not turn into `®ion=`.
+
+    `html.unescape` also decodes old entity names without a `;`, like `&reg`
+    or `&para`. The `&` feedparser already decoded must not be decoded again.
+    """
+    entry = parse_feed(QUERY_STRING_FEED, config()).entries[0]
+    assert entry["id"] == "https://x.example/a?id=1&region=nrw&param=2"
+    assert entry["comments"] == "https://x.example/c?p=1&timestamp=5"
