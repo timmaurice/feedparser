@@ -17,6 +17,7 @@ here, whatever the feed dialect and whatever the process-global
 from __future__ import annotations
 
 import html
+import re
 from typing import Any
 
 # feedparser's sanitiser is not part of its public API, which is why the
@@ -48,6 +49,9 @@ HTML_KEYS = frozenset(
 )
 # More escaping levels than any feed nests; see `plain_text`.
 MAX_UNESCAPE_PASSES = 5
+# Only entities closed by `;`: `html.unescape` alone also decodes legacy names
+# like `&reg` or `&para`, which turned `?a=1&region=x` into `?a=1®ion=x`.
+_ENTITY = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
 
 
 def sanitize_html(value: str, base_url: str | None = None) -> str:
@@ -77,7 +81,7 @@ def plain_text(value: str) -> str:
     renders it as HTML after all.
     """
     for _ in range(MAX_UNESCAPE_PASSES):
-        text = html.unescape(sanitize_html(value))
+        text = _ENTITY.sub(lambda m: html.unescape(m.group()), sanitize_html(value))
         if text == value:
             return text
         value = text
