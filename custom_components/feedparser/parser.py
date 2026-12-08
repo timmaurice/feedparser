@@ -116,7 +116,10 @@ def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
     # Shown as an empty feed it wiped the sensor; failing the poll keeps the last
     # entries. A real empty feed has a version, so it shows 0 - even when it is
     # `bozo` for a small error like an `&nbsp;` entity, which is common.
-    if not parsed_feed.entries and not parsed_feed.get("version"):
+    # A download cut off inside its first item tag has a version but is broken.
+    raw = (content if isinstance(content, bytes) else content.encode()).lower()
+    cut_off = parsed_feed.bozo and (b"<item" in raw or b"<entry" in raw)
+    if not parsed_feed.entries and (not parsed_feed.get("version") or cut_off):
         reason = parsed_feed.get("bozo_exception") or "no feed version"
         msg = f"Feed {config.name}: the response is not a feed ({reason})"
         raise NotAFeedError(msg)

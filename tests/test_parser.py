@@ -1079,6 +1079,32 @@ def test_parse_feed_without_entries_and_a_small_xml_error() -> None:
     assert parsed.channel["title"] == "empty"
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        b'<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><item',
+        '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+        "<title>T</title><ENTRY",
+    ],
+)
+def test_parse_feed_cut_off_inside_its_first_item(content: bytes | str) -> None:
+    """Test that a feed cut off inside its first item tag fails the poll.
+
+    It has a version but no entries, like an empty feed. Shown as one, it would
+    set the sensor to 0; failing the poll keeps the last entries.
+    """
+    with pytest.raises(NotAFeedError):
+        parse_feed(
+            content,
+            FeedParserConfig(
+                feed_url="http://example.com/feed",
+                name="cut",
+                date_format=DATE_FORMAT,
+                show_topn=10,
+            ),
+        )
+
+
 def test_relative_urls_are_resolved(feed: FeedSource) -> None:
     """Test that no entry keeps a relative image or link URL."""
     config = local_feed_config(feed)
