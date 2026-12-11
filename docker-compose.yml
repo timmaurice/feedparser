@@ -2,7 +2,7 @@ name: feedparser-test
 services:
   homeassistant:
     container_name: ha-feedparser-test
-    image: homeassistant/home-assistant:2026.11.3
+    image: homeassistant/home-assistant:2026.12.0
     volumes:
       - ./config:/config
       # Mount the custom component directly into the container
