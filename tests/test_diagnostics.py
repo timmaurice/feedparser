@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
+import pytest
 from constants import DATA_PATH
 from homeassistant.helpers.device_registry import DeviceEntryType
 
@@ -228,6 +230,47 @@ def test_redact_url_hides_a_token_in_the_path() -> None:
     assert reported.endswith("/rss")
     uuid = redact_url("https://ex.com/p/550e8400-e29b-41d4-a716-446655440000/feed")
     assert "550e8400" not in uuid
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://ex.com/feeds/8a3f1b2c9d4e5f60.xml",
+        "https://ex.com/content/eyJ0IjoicCIsImMiOiIxNDc3In0=|5f6a7b8c9d.rss",
+        "https://ex.com/feeds/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl",
+        "https://:8a3f1b2c@ex.com/feed",
+        "https://user:8a3f1b2c@[ex.com/feed",
+    ],
+)
+def test_redact_url_hides_a_token_in_any_shape(url: str) -> None:
+    """Test a token with an extension, a signed one, a bare password, a broken URL."""
+    redacted = redact_url(url)
+    for secret in ("8a3f1b2c", "eyJ", "5f6a7b8c9d", "c2lnbmF0dXJl"):
+        assert secret not in redacted
+    assert "REDACTED" in redacted
+
+
+def test_the_sensor_and_the_parser_do_not_log_a_token(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test that debug logging does not undo the redaction.
+
+    A private feed repeats its own URL in `atom:link` and puts the token into
+    its enclosures too.
+    """
+    caplog.set_level(logging.DEBUG)
+    url = "https://ex.com/feed?token=hunter2"
+    config = parser_config(feed_url=url)
+    FeedParserSensor(FakeCoordinator(config))  # type: ignore[arg-type]
+    parsed = parse_feed(
+        f'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        f'<title>T</title><atom:link rel="self" href="{url}"/>'
+        f"<item><title>A</title><link>{url}</link></item></channel></rss>",
+        config,
+    )
+    assert parsed.entries[0]["link"] == url
+    assert caplog.records
+    assert "hunter2" not in caplog.text
 
 
 def test_redact_url_keeps_a_readable_path_readable() -> None:

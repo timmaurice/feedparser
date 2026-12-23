@@ -3,22 +3,23 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
 import probatio as vol
 import pytest
 from constants import DATA_PATH
+from homeassistant.data_entry_flow import AbortFlow
 from test_config_entry import options_schema
 
 from custom_components.feedparser import config_flow
-from custom_components.feedparser.api import FeedparserApiError
+from custom_components.feedparser.api import FeedparserApiError, FeedTooLargeError
 from custom_components.feedparser.config_flow import (
     STEP_USER_DATA_SCHEMA,
     async_validate_feed,
 )
 from custom_components.feedparser.const import CONF_SHOW_TOPN, MIN_TOPN
-from custom_components.feedparser.parser import is_parsable_feed
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -98,6 +99,11 @@ def test_an_unreachable_url_still_says_cannot_connect(
     assert validate(monkeypatch, FeedparserApiError("boom")) == "cannot_connect"
 
 
+def test_a_huge_file_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test that a podcast episode's audio link is not called unreachable."""
+    assert validate(monkeypatch, FeedTooLargeError(FEED_URL)) == "too_large"
+
+
 @pytest.mark.parametrize(
     ("status", "error"),
     [
@@ -124,12 +130,43 @@ def test_an_unexpected_error_becomes_unknown(
     assert validate(monkeypatch, RuntimeError("nobody saw this coming")) == "unknown"
 
 
-def test_is_parsable_feed_accepts_the_fixtures() -> None:
+@pytest.mark.parametrize("result", [AN_HTML_PAGE, RuntimeError("boom")])
+def test_a_rejected_url_is_logged_without_its_token(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    result: bytes | Exception,
+) -> None:
+    """Test that a feed that could not be added does not leave its token behind."""
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(config_flow, "FeedparserAPI", fetching(result))
+    asyncio.run(
+        async_validate_feed(
+            FakeHass(),  # type: ignore[arg-type]
+            f"{FEED_URL}?token=hunter2",
+        ),
+    )
+    assert FEED_URL in caplog.text
+    assert "hunter2" not in caplog.text
+
+
+def test_every_fixture_is_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
     """Test the feed check against every feed the suite ships."""
     fixtures = sorted(DATA_PATH.glob("*.xml"))
     assert fixtures
     for fixture in fixtures:
-        assert is_parsable_feed(fixture.read_bytes()), fixture.name
+        assert validate(monkeypatch, fixture.read_bytes()) is None, fixture.name
+
+
+def test_a_feed_every_poll_would_refuse_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test that the flow uses the poll's rule.
+
+    A feed cut off inside its first item has a version, which was all the flow
+    asked for, so it became an entry that never set up.
+    """
+    cut_off = b'<rss version="2.0"><channel><title>T</title><item'
+    assert validate(monkeypatch, cut_off) == "invalid_feed"
 
 
 def user_schema() -> vol.Schema:
@@ -390,6 +427,29 @@ def test_reconfigure_refuses_a_url_another_entry_watches(
     assert result["errors"] == {"base": "already_configured"}
     assert entry.data["feed_url"] == FEED_URL
     assert entries.updates == []
+
+
+def test_a_feed_that_is_already_there_is_not_fetched_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test that both forms name a duplicate at once.
+
+    The fetch came first, so a slow feed took up to a minute to say so.
+    """
+    other = FakeEntry("entry-2", {"name": "Other", "feed_url": OTHER_FEED_URL})
+    flow, _ = reconfigure_flow(
+        monkeypatch,
+        FeedparserApiError("fetched"),
+        [an_entry(), other],
+    )
+    result = asyncio.run(flow.async_step_reconfigure({"feed_url": OTHER_FEED_URL}))
+    assert result["errors"] == {"base": "already_configured"}
+
+    flow.context = {"source": "user"}
+    with pytest.raises(AbortFlow, match="already_configured"):
+        asyncio.run(
+            flow.async_step_user({"name": "Again", "feed_url": OTHER_FEED_URL}),
+        )
 
 
 def test_reconfigure_accepts_the_entrys_own_url(

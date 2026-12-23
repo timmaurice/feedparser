@@ -34,7 +34,7 @@ from custom_components.feedparser.parser import (  # noqa: E402
     parse_feed,
 )
 
-FEEDS = [FeedSource(feed) for feed in TEST_FEEDS]
+FEEDS = [FeedSource(feed) for feed in TEST_FEEDS if feed.get("live", True)]
 FIXTURES = DATA_PATH
 
 # A key the recorded feed has in every entry has to be in at least this share of

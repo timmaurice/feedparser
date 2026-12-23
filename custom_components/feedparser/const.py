@@ -94,6 +94,10 @@ FILTERABLE_FIELDS = [
 ]
 
 REQUEST_TIMEOUT = 30
+# The largest podcast feeds seen are around 20 MB (some 2,500 episodes). Anything
+# far beyond that is a wrong URL - an episode's audio, a video - and reading it
+# whole can take a small Home Assistant box out of memory.
+MAX_FEED_BYTES = 50 * 1024 * 1024
 # Some feeds only answer a browser (#1), so a browser is what the first request
 # claims to be. A frozen browser string goes stale, though, and some servers
 # reject an outdated Chrome with 403 (#7). Move the version forward now and then.

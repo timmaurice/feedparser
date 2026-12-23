@@ -31,6 +31,7 @@
       "forbidden": "The server refused the request (HTTP 403). The feed may block automated clients.",
       "not_found": "The server has no feed at this URL (HTTP 404 or 410).",
       "invalid_feed": "This URL is reachable, but it does not serve an RSS or Atom feed.",
+      "too_large": "The file at this URL is larger than 50 MB, so it is most likely not a feed.",
       "already_configured": "Another feed is already configured for this URL.",
       "invalid_auth": "Invalid authentication",
       "unknown": "Unexpected error"

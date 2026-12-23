@@ -24,8 +24,9 @@ REDACTED = "**REDACTED**"
 # `matter_energy` or `wdr-aktuell-152` does not match, so the URL stays
 # recognisable; the rule errs towards redacting, because an over-redacted
 # diagnostics download costs a follow-up question and a leaked one costs a feed.
+# What follows the token (`.rss`, or the other parts of a signed one) goes too.
 TOKENISH_SEGMENT = re.compile(
-    r"^(?=[\w=-]*\d)(?=[\w=-]*[A-Za-z])[A-Za-z0-9_=-]{16,}$",
+    r"^(?=[\w=-]*\d)(?=[\w=-]*[A-Za-z])[A-Za-z0-9_=-]{16,}(?:[^\w=-].*)?$",
 )
 
 
@@ -40,13 +41,17 @@ def redact_path(path: str) -> str:
 def redact_url(url: str) -> str:
     """Return a feed URL without the parts that can carry a secret.
 
-    A diagnostics download tends to end up in a GitHub issue, and a private
+    A diagnostics download or a log tends to end up in a GitHub issue, and a private
     feed URL carries its token in the query string, in the userinfo or - which
     is what a private podcast feed does - in the path. The rest of the path is
     what makes the URL recognisable, so that is kept.
     """
-    split = urlsplit(url)
-    netloc = f"{REDACTED}@{split.hostname}" if split.username else split.netloc
+    try:
+        split = urlsplit(url)
+    except ValueError:
+        return REDACTED
+    _, at, host = split.netloc.rpartition("@")
+    netloc = f"{REDACTED}@{host}" if at else host
     return urlunsplit(
         (
             split.scheme,

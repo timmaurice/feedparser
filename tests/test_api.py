@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import gzip
+import logging
+import traceback
 from http import HTTPStatus
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -10,16 +13,25 @@ from typing import TYPE_CHECKING, cast
 import aiohttp
 import pytest
 from aiohttp import web
+from aiohttp.client_reqrep import ConnectionKey
 from aiohttp.test_utils import TestServer
 
 from custom_components.feedparser import api as api_module
-from custom_components.feedparser.api import FeedparserAPI, FeedparserApiError
+from custom_components.feedparser.api import (
+    FeedparserAPI,
+    FeedparserApiError,
+    FeedTooLargeError,
+)
 from custom_components.feedparser.const import FALLBACK_USER_AGENT, USER_AGENT
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from homeassistant.core import HomeAssistant
+
+# Constants, because a traceback quotes the test's own source lines.
+TOKEN = "hunter2"
+PRIVATE_URL = f"https://ex.com/f?token={TOKEN}"
 
 
 class FakeConfig:
@@ -110,7 +122,11 @@ class FeedServer:
         status = self.browser_status if user_agent == USER_AGENT else self.other_status
         return web.Response(status=status, body=b"<rss/>")
 
-    def fetch(self: FeedServer, monkeypatch: pytest.MonkeyPatch) -> bytes:
+    def fetch(
+        self: FeedServer,
+        monkeypatch: pytest.MonkeyPatch,
+        path: str = "/feed.xml",
+    ) -> bytes:
         """Fetch the served feed through FeedparserAPI."""
 
         async def run() -> bytes:
@@ -123,7 +139,7 @@ class FeedServer:
                     lambda _: session,
                 )
                 api = FeedparserAPI(cast("HomeAssistant", FakeHass()))
-                return await api.async_fetch(str(server.make_url("/feed.xml")))
+                return await api.async_fetch(str(server.make_url(path)))
 
         return asyncio.run(run())
 
@@ -168,6 +184,127 @@ def test_other_errors_are_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
         server.fetch(monkeypatch)
     assert caught.value.status == HTTPStatus.NOT_FOUND
     assert server.user_agents == [USER_AGENT]
+
+
+def test_a_failed_fetch_does_not_log_the_token(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The URL's token is in no message, nor in the chain logged at debug level."""
+    # Only our logger: the test server logs what it is asked for.
+    caplog.set_level(logging.DEBUG, logger="custom_components.feedparser")
+    server = FeedServer(
+        browser_status=HTTPStatus.FORBIDDEN,
+        other_status=HTTPStatus.SERVICE_UNAVAILABLE,
+    )
+    with pytest.raises(FeedparserApiError) as caught:
+        server.fetch(monkeypatch, f"/feed.xml?token={TOKEN}")
+    logged = "".join(traceback.format_exception(caught.value)) + caplog.text
+    assert TOKEN not in logged
+    assert "retrying" in logged
+    assert "/feed.xml" in str(caught.value)
+    assert "HTTP 503" in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("err", "expected"),
+    [
+        (aiohttp.InvalidURL(PRIVATE_URL), "InvalidURL"),
+        (
+            aiohttp.ConnectionTimeoutError(f"timeout to {PRIVATE_URL}"),
+            "ConnectionTimeoutError",
+        ),
+        (ValueError(PRIVATE_URL), "ValueError"),
+    ],
+)
+def test_an_error_that_quotes_the_url_is_not_repeated(
+    monkeypatch: pytest.MonkeyPatch,
+    api: FeedparserAPI,
+    err: Exception,
+    expected: str,
+) -> None:
+    """An error whose own text has the URL is reported by its kind."""
+
+    async def failing(*_: object) -> bytes:
+        raise err
+
+    monkeypatch.setattr(api, "_async_request", failing)
+    with pytest.raises(FeedparserApiError) as caught:
+        asyncio.run(api.async_fetch(PRIVATE_URL))
+    logged = "".join(traceback.format_exception(caught.value))
+    assert TOKEN not in logged
+    assert expected in str(caught.value)
+
+
+def test_a_failed_connection_still_says_why(api: FeedparserAPI) -> None:
+    """The host and the reason carry no token and are what a user needs."""
+    error = api._error(  # noqa: SLF001
+        PRIVATE_URL,
+        aiohttp.ClientConnectorError(
+            ConnectionKey("ex.com", 443, True, True, None, None, None),  # noqa: FBT003
+            OSError(61, "Connection refused"),
+        ),
+    )
+    assert "Cannot connect to host ex.com:443" in str(error)
+    assert "Connection refused" in str(error)
+    assert TOKEN not in str(error)
+
+
+def test_a_download_over_the_limit_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An endless body without a Content-Length is dropped, not read to the end."""
+    monkeypatch.setattr(api_module, "MAX_FEED_BYTES", 100_000)
+    server = FeedServer(browser_status=HTTPStatus.OK, other_status=HTTPStatus.OK)
+    sent = 0
+
+    async def endless(request: web.Request) -> web.StreamResponse:
+        nonlocal sent
+        response = web.StreamResponse()
+        await response.prepare(request)
+        while True:
+            await response.write(b"x" * 10_000)
+            sent += 10_000
+
+    monkeypatch.setattr(server, "handle", endless)
+    with pytest.raises(FeedTooLargeError):
+        server.fetch(monkeypatch)
+    assert sent < 100_000_000  # noqa: PLR2004
+
+
+@pytest.mark.parametrize(("size", "fits"), [(100_000, True), (100_001, False)])
+def test_the_limit_counts_the_decompressed_size(
+    monkeypatch: pytest.MonkeyPatch,
+    size: int,
+    fits: bool,
+) -> None:
+    """A small gzip body can hold a huge feed; one of exactly the limit is read."""
+    monkeypatch.setattr(api_module, "MAX_FEED_BYTES", 100_000)
+    server = FeedServer(browser_status=HTTPStatus.OK, other_status=HTTPStatus.OK)
+
+    async def zipped(_: web.Request) -> web.Response:
+        return web.Response(
+            body=gzip.compress(b"x" * size),
+            headers={"Content-Encoding": "gzip"},
+        )
+
+    monkeypatch.setattr(server, "handle", zipped)
+    if fits:
+        assert server.fetch(monkeypatch) == b"x" * size
+    else:
+        with pytest.raises(FeedTooLargeError):
+            server.fetch(monkeypatch)
+
+
+def test_a_local_file_over_the_limit_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+    api: FeedparserAPI,
+    tmp_path: Path,
+) -> None:
+    """The limit holds for a file:// URL as well."""
+    monkeypatch.setattr(api_module, "MAX_FEED_BYTES", 5)
+    feed = tmp_path / "video.mp4"
+    feed.write_bytes(b"123456")
+    with pytest.raises(FeedTooLargeError):
+        asyncio.run(api.async_fetch(feed.absolute().as_uri()))
 
 
 def test_a_local_file_error_has_no_status(api: FeedparserAPI, tmp_path: Path) -> None:

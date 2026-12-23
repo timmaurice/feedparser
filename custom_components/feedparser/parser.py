@@ -108,8 +108,11 @@ class NotAFeedError(Exception):
     """Raised when a response has no entries and no feed version."""
 
 
-def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
-    """Parse raw feed content into channel info and entries."""
+def read_feed(content: bytes | str, name: str) -> FeedParserDict:
+    """Return the feed in `content`, or raise NotAFeedError.
+
+    The one answer to "is this a feed?", for the config flow and for every poll.
+    """
     parsed_feed: FeedParserDict = feedparser.parse(content)
 
     # A challenge page, a captive portal or an empty body comes with a 200 too.
@@ -117,17 +120,19 @@ def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
     # entries. A real empty feed has a version, so it shows 0 - even when it is
     # `bozo` for a small error like an `&nbsp;` entity, which is common.
     # A download cut off inside its first item tag has a version but is broken.
+    # The `<items>` list of an RSS 1.0 feed is no such tag, an empty one has it.
     raw = (content if isinstance(content, bytes) else content.encode()).lower()
-    cut_off = parsed_feed.bozo and (b"<item" in raw or b"<entry" in raw)
+    cut_off = parsed_feed.bozo and re.search(rb"<(item|entry)\b", raw)
     if not parsed_feed.entries and (not parsed_feed.get("version") or cut_off):
         reason = parsed_feed.get("bozo_exception") or "no feed version"
-        msg = f"Feed {config.name}: the response is not a feed ({reason})"
+        msg = f"Feed {name}: the response is not a feed ({reason})"
         raise NotAFeedError(msg)
+    return parsed_feed
 
-    if not parsed_feed.feed:
-        _LOGGER.warning("Feed %s: No data received.", config.name)
-        return ParsedFeed(native_value=None)
 
+def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
+    """Parse raw feed content into channel info and entries."""
+    parsed_feed = read_feed(content, config.name)
     channel = generate_channel_info(parsed_feed.feed, config)
 
     if not parsed_feed.entries:
@@ -172,21 +177,6 @@ def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
     )
     _warn_if_oversized(channel, entries, config)
     return ParsedFeed(channel=channel, entries=entries, native_value=len(entries))
-
-
-def is_parsable_feed(content: bytes | str) -> bool:
-    """Return whether `content` actually is an RSS/Atom feed.
-
-    A reachable URL is not a feed URL. Pointed at an ordinary web page,
-    feedparser returns a result with an empty `version` and no entries instead
-    of raising, which used to give a config entry whose sensor sits at 0 and
-    logs "No entries found" on every poll. The `version` is what feedparser
-    derives from the root element (`rss20`, `atom10`, ...), so it is the field
-    that tells a feed from a page; entries are accepted as well for the rare
-    feed whose flavour it cannot name.
-    """
-    parsed: FeedParserDict = feedparser.parse(content)
-    return bool(parsed.get("version") or parsed.get("entries"))
 
 
 def _cut_index(value: str, limit: int) -> int:
@@ -440,7 +430,8 @@ def generate_sensor_entry(  # noqa: C901
     config: FeedParserConfig,
 ) -> dict[str, Any]:
     """Turn a single feed entry into the dict stored on the sensor."""
-    _LOGGER.debug("Feed %s: Generating sensor entry for %s", config.name, feed_entry)
+    # Keys, not values, in the log: a private feed repeats its token in its links.
+    _LOGGER.debug("Feed %s: Sensor entry from %s", config.name, sorted(feed_entry))
     sensor_entry: dict[str, Any] = {}
     for key, value in feed_entry.items():
         if _is_filtered(key, config):
@@ -483,7 +474,7 @@ def generate_sensor_entry(  # noqa: C901
     if config.remove_summary_image and "summary" in sensor_entry:
         sensor_entry["summary"] = re.sub(IMAGE_REGEX, "", sensor_entry["summary"])
     sensor_entry = _truncate_entry(sensor_entry, config)
-    _LOGGER.debug("Feed %s: Generated sensor entry: %s", config.name, sensor_entry)
+    _LOGGER.debug("Feed %s: Sensor entry has %s", config.name, sorted(sensor_entry))
     return sensor_entry
 
 
@@ -492,7 +483,7 @@ def generate_channel_info(
     config: FeedParserConfig,
 ) -> dict[str, Any]:
     """Build the `channel` attribute from the feed-level metadata."""
-    _LOGGER.debug("Feed %s: Generating channel info for %s", config.name, feed_info)
+    _LOGGER.debug("Feed %s: Channel info from %s", config.name, sorted(feed_info))
     channel_info: dict[str, Any] = {}
     for key, value in feed_info.items():
         if _is_filtered(key, config) or key == "image":
@@ -514,7 +505,7 @@ def generate_channel_info(
             channel_info["image"] = resolved
     channel_info = sanitize_mapping(channel_info, config.feed_url)
     channel_info = _truncate_entry(channel_info, config)
-    _LOGGER.debug("Feed %s: Generated channel info: %s", config.name, channel_info)
+    _LOGGER.debug("Feed %s: Channel info has %s", config.name, sorted(channel_info))
     return channel_info
 
 
@@ -667,7 +658,7 @@ def process_image(  # noqa: C901
     _LOGGER.debug(
         "Feed %s: Image is in inclusions, but no image was found for %s",
         config.name,
-        feed_entry,
+        feed_entry.get("title"),
     )
     return None
 

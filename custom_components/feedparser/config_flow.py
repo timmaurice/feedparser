@@ -6,7 +6,6 @@ import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
-import aiohttp
 import probatio as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME, CONF_SCAN_INTERVAL
@@ -20,7 +19,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .api import FeedparserAPI, FeedparserApiError
+from .api import FeedparserAPI, FeedparserApiError, FeedTooLargeError
 from .const import (
     CONF_DATE_FORMAT,
     CONF_EXCLUSIONS,
@@ -42,7 +41,8 @@ from .const import (
     NO_TEXT_LIMIT,
     as_field_list,
 )
-from .parser import is_parsable_feed
+from .diagnostics import redact_url
+from .parser import NotAFeedError, read_feed
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -117,20 +117,23 @@ async def async_validate_feed(hass: HomeAssistant, url: str) -> str | None:
     """
     try:
         content = await FeedparserAPI(hass).async_fetch(url)
+    except FeedTooLargeError as err:
+        _LOGGER.debug("%s", err)
+        return "too_large"
     except FeedparserApiError as err:
         _LOGGER.debug("%s", err)
         return HTTP_STATUS_ERRORS.get(err.status, "cannot_connect")
-    except (aiohttp.InvalidURL, ValueError):
-        return "cannot_connect"
     except Exception:
         # Whatever it was, it must not reach the user as an unhandled flow
         # traceback.
-        _LOGGER.exception("Unexpected error fetching feed from %s", url)
+        _LOGGER.exception("Unexpected error fetching feed from %s", redact_url(url))
         return "unknown"
 
     # feedparser is CPU bound and a feed can be large, so keep it off the loop.
-    if not await hass.async_add_executor_job(is_parsable_feed, content):
-        _LOGGER.debug("%s was reachable but is not a feed", url)
+    try:
+        await hass.async_add_executor_job(read_feed, content, redact_url(url))
+    except NotAFeedError as err:
+        _LOGGER.debug("%s", err)
         return "invalid_feed"
     return None
 
@@ -151,6 +154,12 @@ class FeedparserConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle the initial step."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            # Before the fetch, which can take a minute for a feed that is there
+            # already. The unique id is only set below: a form left open after an
+            # error would otherwise block the URL as "already in progress".
+            self._async_abort_entries_match(
+                {CONF_FEED_URL: user_input[CONF_FEED_URL]},
+            )
             error = await async_validate_feed(self.hass, user_input[CONF_FEED_URL])
             if error:
                 errors["base"] = error
@@ -201,11 +210,10 @@ class FeedparserConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         current_url: str = entry.data[CONF_FEED_URL]
         if user_input is not None:
             url = user_input[CONF_FEED_URL]
-            error = await async_validate_feed(self.hass, url)
-            if error:
-                errors["base"] = error
-            elif self._another_entry_watches(entry, url):
+            if self._another_entry_watches(entry, url):
                 errors["base"] = "already_configured"
+            elif error := await async_validate_feed(self.hass, url):
+                errors["base"] = error
             else:
                 # The unique id is the feed URL. Leaving it behind would let
                 # the entry go on claiming a URL it no longer polls, so adding

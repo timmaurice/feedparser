@@ -31,6 +31,7 @@ from .const import (
     UNRECORDED_ATTRIBUTES,
 )
 from .coordinator import FeedparserCoordinator
+from .diagnostics import redact_url
 from .parser import FeedParserConfig, state_attributes
 
 if TYPE_CHECKING:
@@ -39,8 +40,6 @@ if TYPE_CHECKING:
     from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
     from .coordinator import FeedparserConfigEntry
-
-__version__ = "1.4.3"
 
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
     {
@@ -213,8 +212,9 @@ class FeedParserSensor(CoordinatorEntity[FeedparserCoordinator], SensorEntity):
     def __repr__(self: FeedParserSensor) -> str:
         """Return the representation."""
         config = self.coordinator.config
+        feed_url = redact_url(config.feed_url)
         return (
-            f'FeedParserSensor(name="{config.name}", feed="{config.feed_url}", '
+            f'FeedParserSensor(name="{config.name}", feed="{feed_url}", '
             f"show_topn={config.show_topn}, "
             f"remove_summary_image={config.remove_summary_image}, "
             f"inclusions={config.inclusions}, "
@@ -243,11 +243,6 @@ class FeedParserSensor(CoordinatorEntity[FeedparserCoordinator], SensorEntity):
         if self.coordinator.data is None:
             return []
         return self.coordinator.data.entries
-
-    @property
-    def local_time(self: FeedParserSensor) -> bool:
-        """Return local_time."""
-        return self.coordinator.config.local_time
 
     @property
     def feed_url(self: FeedParserSensor) -> str:
