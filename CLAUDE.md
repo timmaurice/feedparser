@@ -91,11 +91,10 @@ A `docker-compose.yml` file is provided for running a local, isolated Home Assis
 ## Releasing
 
 Versions are managed by `bumpver` (`[tool.bumpver]` in `pyproject.toml`, and in the `dev` extra),
-which keeps `pyproject.toml`, `custom_components/feedparser/manifest.json` and
-`custom_components/feedparser/sensor.py` in sync. It is not `bump-my-version`, which reads
+which keeps `pyproject.toml` and `custom_components/feedparser/manifest.json` in sync. It is not `bump-my-version`, which reads
 `[tool.bumpversion]` and would find no configuration here - naming the wrong tool is how the
 1.2.0 bump ended up applied to the manifest by hand and to nothing else.
-`tests/test_manifest.py::test_the_version_is_the_same_in_all_three_places` fails when they drift.
+`tests/test_manifest.py::test_the_version_is_the_same_everywhere` fails when they drift.
 
 ```bash
 bumpver update --patch   # or --minor / --major

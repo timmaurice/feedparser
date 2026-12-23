@@ -9,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 MANIFEST = ROOT / "custom_components/feedparser/manifest.json"
 PYPROJECT = ROOT / "pyproject.toml"
-SENSOR = ROOT / "custom_components/feedparser/sensor.py"
 
 # The manifest is what Home Assistant installs from; `pyproject.toml` is what
 # the test environment and CI install from. A requirement pinned in one and
@@ -81,16 +80,13 @@ def test_pyproject_pins_what_the_manifest_pins() -> None:
         assert declared.get(name) == version, f"{name} disagrees with the manifest"
 
 
-def test_the_version_is_the_same_in_all_three_places() -> None:
+def test_the_version_is_the_same_everywhere() -> None:
     """Test that a release bump reached every file that carries the version.
 
-    `bumpver` writes all three, and a bump applied by hand does not: the
-    manifest said 1.2.0 while `pyproject.toml` and `sensor.py` still said
-    1.1.0, which is the version HACS shows against the version a bug report
-    quotes.
+    `bumpver` writes both, and a bump applied by hand does not: the manifest
+    once said 1.2.0 while `pyproject.toml` still said 1.1.0.
     """
     manifest_version = json.loads(MANIFEST.read_text())["version"]
     pyproject = PYPROJECT.read_text()
     assert f'version = "{manifest_version}"' in pyproject
     assert f'current_version = "{manifest_version}"' in pyproject
-    assert f'__version__ = "{manifest_version}"' in SENSOR.read_text()

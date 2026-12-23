@@ -41,8 +41,6 @@ if TYPE_CHECKING:
 
     from .coordinator import FeedparserConfigEntry
 
-__version__ = "1.4.3"
-
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
     {
         vol.Required(CONF_NAME): cv.string,
@@ -245,11 +243,6 @@ class FeedParserSensor(CoordinatorEntity[FeedparserCoordinator], SensorEntity):
         if self.coordinator.data is None:
             return []
         return self.coordinator.data.entries
-
-    @property
-    def local_time(self: FeedParserSensor) -> bool:
-        """Return local_time."""
-        return self.coordinator.config.local_time
 
     @property
     def feed_url(self: FeedParserSensor) -> str:
