@@ -14,7 +14,7 @@ from homeassistant.data_entry_flow import AbortFlow
 from test_config_entry import options_schema
 
 from custom_components.feedparser import config_flow
-from custom_components.feedparser.api import FeedparserApiError
+from custom_components.feedparser.api import FeedparserApiError, FeedTooLargeError
 from custom_components.feedparser.config_flow import (
     STEP_USER_DATA_SCHEMA,
     async_validate_feed,
@@ -97,6 +97,11 @@ def test_an_unreachable_url_still_says_cannot_connect(
 ) -> None:
     """Test that a fetch failure keeps its own error key."""
     assert validate(monkeypatch, FeedparserApiError("boom")) == "cannot_connect"
+
+
+def test_a_huge_file_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test that a podcast episode's audio link is not called unreachable."""
+    assert validate(monkeypatch, FeedTooLargeError(FEED_URL)) == "too_large"
 
 
 @pytest.mark.parametrize(

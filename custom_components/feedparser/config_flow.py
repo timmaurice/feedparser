@@ -19,7 +19,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .api import FeedparserAPI, FeedparserApiError
+from .api import FeedparserAPI, FeedparserApiError, FeedTooLargeError
 from .const import (
     CONF_DATE_FORMAT,
     CONF_EXCLUSIONS,
@@ -117,6 +117,9 @@ async def async_validate_feed(hass: HomeAssistant, url: str) -> str | None:
     """
     try:
         content = await FeedparserAPI(hass).async_fetch(url)
+    except FeedTooLargeError as err:
+        _LOGGER.debug("%s", err)
+        return "too_large"
     except FeedparserApiError as err:
         _LOGGER.debug("%s", err)
         return HTTP_STATUS_ERRORS.get(err.status, "cannot_connect")

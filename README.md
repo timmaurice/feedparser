@@ -44,7 +44,8 @@ This integration is not in the default catalog, so it is added as a custom repos
 The URL is fetched while you add the feed and the response has to parse as
 RSS or Atom. A reachable address that is an ordinary web page is rejected with
 "does not serve an RSS or Atom feed" instead of becoming an entry whose sensor
-sits at 0 forever.
+sits at 0 forever. Anything larger than 50 MB is refused as well, here and on
+every poll; the biggest podcast feeds are around 20 MB.
 
 The **Update interval** is set in minutes and applies per feed, so a feed that changes every few minutes and one that changes every few hours can be polled at different rates. It defaults to 60 minutes. Feeds added before this option existed keep polling at the 60 minute default until you change it.
 

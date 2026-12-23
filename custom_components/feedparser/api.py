@@ -11,7 +11,12 @@ from urllib.parse import unquote, urlparse
 import aiohttp
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import FALLBACK_USER_AGENT, REQUEST_HEADERS, REQUEST_TIMEOUT
+from .const import (
+    FALLBACK_USER_AGENT,
+    MAX_FEED_BYTES,
+    REQUEST_HEADERS,
+    REQUEST_TIMEOUT,
+)
 from .diagnostics import redact_url
 
 if TYPE_CHECKING:
@@ -32,6 +37,17 @@ class FeedparserApiError(Exception):
         """Initialize the error."""
         super().__init__(msg)
         self.status = status
+
+
+class FeedTooLargeError(FeedparserApiError):
+    """Raised when a feed is larger than MAX_FEED_BYTES."""
+
+    def __init__(self: FeedTooLargeError, source: str) -> None:
+        """Initialize the error for the URL or path the feed came from."""
+        super().__init__(
+            f"Error reading feed from {source}: it is larger than "
+            f"{MAX_FEED_BYTES // 1024**2} MB",
+        )
 
 
 class FeedparserAPI:
@@ -91,7 +107,14 @@ class FeedparserAPI:
             timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT),
         ) as response:
             response.raise_for_status()
-            return await response.read()
+            # Counted while reading, not taken from Content-Length: a server may
+            # leave that out, and it does not know the size after decompression.
+            body = bytearray()
+            async for chunk in response.content.iter_any():
+                body += chunk
+                if len(body) > MAX_FEED_BYTES:
+                    raise FeedTooLargeError(redact_url(url))
+            return bytes(body)
 
     @staticmethod
     def _error(url: str, err: Exception) -> FeedparserApiError:
@@ -129,7 +152,16 @@ class FeedparserAPI:
             )
             raise FeedparserApiError(msg)
         try:
-            return await self.hass.async_add_executor_job(path.read_bytes)
+            content = await self.hass.async_add_executor_job(_read_capped, path)
         except OSError as err:
             msg = f"Error reading feed from {path}: {err}"
             raise FeedparserApiError(msg) from err
+        if len(content) > MAX_FEED_BYTES:
+            raise FeedTooLargeError(str(path))
+        return content
+
+
+def _read_capped(path: Path) -> bytes:
+    """Read a file, but at most one byte more than a feed may have."""
+    with path.open("rb") as file:
+        return file.read(MAX_FEED_BYTES + 1)
