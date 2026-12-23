@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
@@ -122,6 +123,25 @@ def test_an_unexpected_error_becomes_unknown(
 ) -> None:
     """Test that nothing escapes as an unhandled traceback in the flow."""
     assert validate(monkeypatch, RuntimeError("nobody saw this coming")) == "unknown"
+
+
+@pytest.mark.parametrize("result", [AN_HTML_PAGE, RuntimeError("boom")])
+def test_a_rejected_url_is_logged_without_its_token(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    result: bytes | Exception,
+) -> None:
+    """Test that a feed that could not be added does not leave its token behind."""
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(config_flow, "FeedparserAPI", fetching(result))
+    asyncio.run(
+        async_validate_feed(
+            FakeHass(),  # type: ignore[arg-type]
+            f"{FEED_URL}?token=hunter2",
+        ),
+    )
+    assert FEED_URL in caplog.text
+    assert "hunter2" not in caplog.text
 
 
 def test_is_parsable_feed_accepts_the_fixtures() -> None:

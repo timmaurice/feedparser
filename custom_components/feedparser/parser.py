@@ -436,7 +436,8 @@ def generate_sensor_entry(  # noqa: C901
     config: FeedParserConfig,
 ) -> dict[str, Any]:
     """Turn a single feed entry into the dict stored on the sensor."""
-    _LOGGER.debug("Feed %s: Generating sensor entry for %s", config.name, feed_entry)
+    # Keys, not values, in the log: a private feed repeats its token in its links.
+    _LOGGER.debug("Feed %s: Sensor entry from %s", config.name, sorted(feed_entry))
     sensor_entry: dict[str, Any] = {}
     for key, value in feed_entry.items():
         if _is_filtered(key, config):
@@ -479,7 +480,7 @@ def generate_sensor_entry(  # noqa: C901
     if config.remove_summary_image and "summary" in sensor_entry:
         sensor_entry["summary"] = re.sub(IMAGE_REGEX, "", sensor_entry["summary"])
     sensor_entry = _truncate_entry(sensor_entry, config)
-    _LOGGER.debug("Feed %s: Generated sensor entry: %s", config.name, sensor_entry)
+    _LOGGER.debug("Feed %s: Sensor entry has %s", config.name, sorted(sensor_entry))
     return sensor_entry
 
 
@@ -488,7 +489,7 @@ def generate_channel_info(
     config: FeedParserConfig,
 ) -> dict[str, Any]:
     """Build the `channel` attribute from the feed-level metadata."""
-    _LOGGER.debug("Feed %s: Generating channel info for %s", config.name, feed_info)
+    _LOGGER.debug("Feed %s: Channel info from %s", config.name, sorted(feed_info))
     channel_info: dict[str, Any] = {}
     for key, value in feed_info.items():
         if _is_filtered(key, config) or key == "image":
@@ -510,7 +511,7 @@ def generate_channel_info(
             channel_info["image"] = resolved
     channel_info = sanitize_mapping(channel_info, config.feed_url)
     channel_info = _truncate_entry(channel_info, config)
-    _LOGGER.debug("Feed %s: Generated channel info: %s", config.name, channel_info)
+    _LOGGER.debug("Feed %s: Channel info has %s", config.name, sorted(channel_info))
     return channel_info
 
 
@@ -663,7 +664,7 @@ def process_image(  # noqa: C901
     _LOGGER.debug(
         "Feed %s: Image is in inclusions, but no image was found for %s",
         config.name,
-        feed_entry,
+        feed_entry.get("title"),
     )
     return None
 

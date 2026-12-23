@@ -225,8 +225,9 @@ those are identified by the config entry, so their name is free to change.
 A **Download diagnostics** button on the config entry reports the settings in
 effect, whether the last poll succeeded, how many entries and which keys came
 out of it, and how large the state attributes are compared with the recorder's
-limit. The feed URL is reported without its query string or userinfo, and the
-entry texts are not included.
+limit. The feed URL is reported without its query string, its userinfo and any
+part of its path that looks like a token, and the entry texts are not included.
+The log is redacted the same way.
 
 ### Which feed a sensor polls
 
@@ -241,8 +242,8 @@ opening the feed's configuration:
 A private feed carries its subscription token in that URL, and state attributes
 are recorded and readable by anyone who can see the entity — which is the same
 audience that can already open the entry's configuration page. Diagnostics is
-the exception and still redacts it, because a diagnostics download is meant to
-be pasted into an issue.
+the exception and still redacts it, and so does the log, because both are meant
+to be pasted into an issue.
 
 ### Keeping the state attributes small
 

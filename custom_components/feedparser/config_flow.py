@@ -6,7 +6,6 @@ import logging
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
-import aiohttp
 import probatio as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME, CONF_SCAN_INTERVAL
@@ -42,6 +41,7 @@ from .const import (
     NO_TEXT_LIMIT,
     as_field_list,
 )
+from .diagnostics import redact_url
 from .parser import is_parsable_feed
 
 if TYPE_CHECKING:
@@ -120,17 +120,15 @@ async def async_validate_feed(hass: HomeAssistant, url: str) -> str | None:
     except FeedparserApiError as err:
         _LOGGER.debug("%s", err)
         return HTTP_STATUS_ERRORS.get(err.status, "cannot_connect")
-    except (aiohttp.InvalidURL, ValueError):
-        return "cannot_connect"
     except Exception:
         # Whatever it was, it must not reach the user as an unhandled flow
         # traceback.
-        _LOGGER.exception("Unexpected error fetching feed from %s", url)
+        _LOGGER.exception("Unexpected error fetching feed from %s", redact_url(url))
         return "unknown"
 
     # feedparser is CPU bound and a feed can be large, so keep it off the loop.
     if not await hass.async_add_executor_job(is_parsable_feed, content):
-        _LOGGER.debug("%s was reachable but is not a feed", url)
+        _LOGGER.debug("%s was reachable but is not a feed", redact_url(url))
         return "invalid_feed"
     return None
 

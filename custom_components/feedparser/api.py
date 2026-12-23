@@ -12,6 +12,7 @@ import aiohttp
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import FALLBACK_USER_AGENT, REQUEST_HEADERS, REQUEST_TIMEOUT
+from .diagnostics import redact_url
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -46,9 +47,14 @@ class FeedparserAPI:
         `file://` URLs are read from disk in the executor; everything else goes
         through Home Assistant's shared aiohttp session.
         """
-        if urlparse(url).scheme == "file":
-            return await self._async_read_file(url)
-        return await self._async_get(url)
+        try:
+            if urlparse(url).scheme == "file":
+                return await self._async_read_file(url)
+            return await self._async_get(url)
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            # `from None`: the text of most of these errors repeats the URL, and
+            # Home Assistant logs the whole chain at debug level.
+            raise self._error(url, err) from None
 
     async def _async_get(self: FeedparserAPI, url: str) -> bytes:
         """Fetch a feed over HTTP(S).
@@ -61,18 +67,16 @@ class FeedparserAPI:
             return await self._async_request(url, REQUEST_HEADERS)
         except aiohttp.ClientResponseError as err:
             if err.status != HTTPStatus.FORBIDDEN:
-                raise self._error(url, err) from err
-            _LOGGER.debug("%s refused the browser User-Agent, retrying", url)
-        except (aiohttp.ClientError, TimeoutError) as err:
-            raise self._error(url, err) from err
-
-        try:
-            return await self._async_request(
-                url,
-                {**REQUEST_HEADERS, "User-Agent": FALLBACK_USER_AGENT},
+                raise
+            _LOGGER.debug(
+                "%s refused the browser User-Agent, retrying",
+                redact_url(url),
             )
-        except (aiohttp.ClientError, TimeoutError) as err:
-            raise self._error(url, err) from err
+
+        return await self._async_request(
+            url,
+            {**REQUEST_HEADERS, "User-Agent": FALLBACK_USER_AGENT},
+        )
 
     async def _async_request(
         self: FeedparserAPI,
@@ -91,9 +95,22 @@ class FeedparserAPI:
 
     @staticmethod
     def _error(url: str, err: Exception) -> FeedparserApiError:
-        """Wrap a fetch failure, keeping the HTTP status when there was one."""
+        """Wrap a fetch failure, keeping the HTTP status when there was one.
+
+        A private feed carries its token in the URL and a log gets pasted into
+        issues, so the message has the redacted URL and the kind of error. Only
+        a failed connection keeps its text: that names the host, not the URL.
+        """
         status = err.status if isinstance(err, aiohttp.ClientResponseError) else None
-        return FeedparserApiError(f"Error fetching feed from {url}: {err}", status)
+        reason = type(err).__name__
+        if status:
+            reason = f"HTTP {status} ({reason})"
+        elif isinstance(err, aiohttp.ClientConnectorError):
+            reason = str(err)
+        return FeedparserApiError(
+            f"Error fetching feed from {redact_url(url)}: {reason}",
+            status,
+        )
 
     async def _async_read_file(self: FeedparserAPI, url: str) -> bytes:
         """Read a feed from a local `file://` URL."""

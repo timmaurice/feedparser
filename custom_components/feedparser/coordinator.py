@@ -27,6 +27,7 @@ from .const import (
     as_field_list,
     scan_interval_from_minutes,
 )
+from .diagnostics import redact_url
 from .parser import FeedParserConfig, NotAFeedError, ParsedFeed, parse_feed
 
 if TYPE_CHECKING:
@@ -61,7 +62,7 @@ class FeedparserCoordinator(DataUpdateCoordinator[ParsedFeed]):
         _LOGGER.debug(
             "Feed %s: Polling feed data from %s",
             self.config.name,
-            self.config.feed_url,
+            redact_url(self.config.feed_url),
         )
         try:
             content = await self.api.async_fetch(self.config.feed_url)

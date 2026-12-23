@@ -31,6 +31,7 @@ from .const import (
     UNRECORDED_ATTRIBUTES,
 )
 from .coordinator import FeedparserCoordinator
+from .diagnostics import redact_url
 from .parser import FeedParserConfig, state_attributes
 
 if TYPE_CHECKING:
@@ -213,8 +214,9 @@ class FeedParserSensor(CoordinatorEntity[FeedparserCoordinator], SensorEntity):
     def __repr__(self: FeedParserSensor) -> str:
         """Return the representation."""
         config = self.coordinator.config
+        feed_url = redact_url(config.feed_url)
         return (
-            f'FeedParserSensor(name="{config.name}", feed="{config.feed_url}", '
+            f'FeedParserSensor(name="{config.name}", feed="{feed_url}", '
             f"show_topn={config.show_topn}, "
             f"remove_summary_image={config.remove_summary_image}, "
             f"inclusions={config.inclusions}, "
