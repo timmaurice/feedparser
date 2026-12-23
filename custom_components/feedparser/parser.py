@@ -124,10 +124,6 @@ def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
         msg = f"Feed {config.name}: the response is not a feed ({reason})"
         raise NotAFeedError(msg)
 
-    if not parsed_feed.feed:
-        _LOGGER.warning("Feed %s: No data received.", config.name)
-        return ParsedFeed(native_value=None)
-
     channel = generate_channel_info(parsed_feed.feed, config)
 
     if not parsed_feed.entries:

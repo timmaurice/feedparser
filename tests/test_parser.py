@@ -1057,6 +1057,31 @@ def test_parse_feed_without_entries() -> None:
     assert parsed.channel["title"] == "empty"
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        b'<rss version="2.0"><channel><item><title>A</title></item>'
+        b"<item><title>B</title></item></channel></rss>",
+        b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>A</title></entry>'
+        b"<entry><title>B</title></entry></feed>",
+    ],
+)
+def test_parse_feed_without_channel_details(content: bytes) -> None:
+    """Test that a feed that says nothing about itself still shows its entries."""
+    parsed = parse_feed(
+        content,
+        FeedParserConfig(
+            feed_url="http://example.com/feed",
+            name="bare",
+            date_format=DATE_FORMAT,
+            show_topn=10,
+        ),
+    )
+    assert parsed.channel == {}
+    assert [entry["title"] for entry in parsed.entries] == ["A", "B"]
+    assert parsed.native_value == len(parsed.entries)
+
+
 def test_parse_feed_without_entries_and_a_small_xml_error() -> None:
     """Test that an empty feed feedparser flags as bozo still reports zero entries.
 
