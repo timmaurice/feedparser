@@ -1,6 +1,6 @@
 [project]
 name = "homeassistant.sensor.feedparser"
-version = "1.4.3"
+version = "1.4.4"
 description = "Home Assistant custom integration to parse RSS feeds"
 maintainers = [
   { name = "Tim Bayer", email = "mail@timbayer.de" }
@@ -76,7 +76,7 @@ filterwarnings = [
 ]
 
 [tool.bumpver]
-current_version = "1.4.3"
+current_version = "1.4.4"
 version_pattern = "MAJOR.MINOR.PATCH[PYTAGNUM]"
 commit_message = "bump version {old_version} -> {new_version}"
 tag_message = "{new_version}"
