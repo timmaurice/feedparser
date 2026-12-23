@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:admin="http://webns.net/mvcb/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"
+     xmlns:news="http://news.example.com/rss/namespace">
+    <channel>
+        <title>Musterstadt | Beispiel Nachrichten</title>
+        <link>https://news.example.com/musterstadt/feed.rss</link>
+        <description>Aktuelle Nachrichten</description>
+        <language>de-DE</language>
+        <lastBuildDate>Mon, 19 Jan 2026 19:41:31 +0100</lastBuildDate>
+        <atom:link rel="self" href="https://news.example.com/musterstadt/feed.rss"/>
+        
+                    <item>
+                              <title>Neue Brücke über den Mühlbach: Rat stimmt für die Holzvariante</title>
+                                <link>https://news.example.com/musterstadt/neue-bruecke-muehlbach-1001</link>
+                <guid isPermaLink="true">https://news.example.com/1001</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1001/w268_h201_neue-bruecke-muehlbach.jpg" hspace="5" align="left"/>
+                                                                                                      Die Brücke am Mühlbach wird neu gebaut. Der Rat hat sich für eine Konstruktion aus Holz entschieden, die im Frühjahr fertig sein soll.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1001/w950_h950_neue-bruecke-muehlbach.jpg"
+                                              length="700001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Mon, 19 Jan 2026 17:30:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Die Brücke am Mühlbach wird neu gebaut. Der Rat hat sich für eine Konstruktion aus Holz entschieden, die im Frühjahr fertig sein soll.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1001/w950_h950_neue-bruecke-muehlbach.jpg</news:imageUrl>
+                                                    <news:imageAlt>So könnte die Brücke aussehen</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Stadtbücherei öffnet künftig auch am Sonntag</title>
+                                <link>https://news.example.com/musterstadt/buecherei-sonntag-1002</link>
+                <guid isPermaLink="true">https://news.example.com/1002</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1002/w268_h201_buecherei-sonntag.jpg" hspace="5" align="left"/>
+                                                                                                      Von März an können Leserinnen und Leser auch sonntags Bücher ausleihen. Möglich macht das ein neues Ausleihsystem ohne Personal.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1002/w950_h950_buecherei-sonntag.jpg"
+                                              length="701001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Mon, 19 Jan 2026 15:00:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Von März an können Leserinnen und Leser auch sonntags Bücher ausleihen. Möglich macht das ein neues Ausleihsystem ohne Personal.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1002/w950_h950_buecherei-sonntag.jpg</news:imageUrl>
+                                                    <news:imageAlt>Die Bücherei am Marktplatz</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Freibad startet mit neuer Rutsche in die Saison</title>
+                                <link>https://news.example.com/musterstadt/freibad-rutsche-1003</link>
+                <guid isPermaLink="true">https://news.example.com/1003</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1003/w268_h201_freibad-rutsche.jpg" hspace="5" align="left"/>
+                                                                                                      Nach zwei Jahren Umbau hat das Freibad wieder geöffnet. Die neue Rutsche ist 60 Meter lang – und schon am ersten Tag stand eine Schlange davor.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1003/w950_h950_freibad-rutsche.jpg"
+                                              length="702001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Mon, 19 Jan 2026 12:37:47 +0100</pubDate>
+                                                    <news:description><![CDATA[Nach zwei Jahren Umbau hat das Freibad wieder geöffnet. Die neue Rutsche ist 60 Meter lang – und schon am ersten Tag stand eine Schlange davor.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1003/w950_h950_freibad-rutsche.jpg</news:imageUrl>
+                                            </item>
+                    <item>
+                              <title>Radweg an der Nordstraße: „Endlich sicher zur Schule“</title>
+                                <link>https://news.example.com/musterstadt/radweg-nordstrasse-1004</link>
+                <guid isPermaLink="true">https://news.example.com/1004</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1004/w268_h201_radweg-nordstrasse.jpg" hspace="5" align="left"/>
+                                                                                                      Der Radweg an der Nordstraße ist fertig. Eltern und Schüler hatten sich jahrelang dafür eingesetzt, am Montag wurde er freigegeben.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1004/w950_h950_radweg-nordstrasse.jpg"
+                                              length="703001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Jana Probe
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Sun, 18 Jan 2026 12:50:43 +0100</pubDate>
+                                                    <news:description><![CDATA[Der Radweg an der Nordstraße ist fertig. Eltern und Schüler hatten sich jahrelang dafür eingesetzt, am Montag wurde er freigegeben.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1004/w950_h950_radweg-nordstrasse.jpg</news:imageUrl>
+                                                    <news:imageAlt>Der neue Radweg an der Nordstraße</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Wochenmarkt zieht für drei Monate auf den Rathausplatz</title>
+                                <link>https://news.example.com/musterstadt/wochenmarkt-umzug-1005</link>
+                <guid isPermaLink="true">https://news.example.com/1005</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1005/w268_h201_wochenmarkt-umzug.jpg" hspace="5" align="left"/>
+                                                                                                      Weil der Marktplatz neues Pflaster bekommt, stehen die Händler bis Juni vor dem Rathaus. Die Öffnungszeiten bleiben gleich.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1005/w950_h950_wochenmarkt-umzug.jpg"
+                                              length="704001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Sun, 18 Jan 2026 12:00:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Weil der Marktplatz neues Pflaster bekommt, stehen die Händler bis Juni vor dem Rathaus. Die Öffnungszeiten bleiben gleich.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1005/w950_h950_wochenmarkt-umzug.jpg</news:imageUrl>
+                                            </item>
+                    <item>
+                              <title>Theatergruppe sucht Mitspieler für das Sommerstück</title>
+                                <link>https://news.example.com/musterstadt/theatergruppe-sommer-1006</link>
+                <guid isPermaLink="true">https://news.example.com/1006</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1006/w268_h201_theatergruppe-sommer.jpg" hspace="5" align="left"/>
+                                                                                                      Für das Stück im Sommer fehlen noch acht Darsteller. Erfahrung ist nicht nötig, geprobt wird immer donnerstags in der Aula.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1006/w950_h950_theatergruppe-sommer.jpg"
+                                              length="705001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Jana Probe
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Sat, 17 Jan 2026 04:50:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Für das Stück im Sommer fehlen noch acht Darsteller. Erfahrung ist nicht nötig, geprobt wird immer donnerstags in der Aula.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1006/w950_h950_theatergruppe-sommer.jpg</news:imageUrl>
+                                                    <news:imageAlt>Probe in der Aula</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Feuerwehr zeigt ihre Fahrzeuge beim Tag der offenen Tür</title>
+                                <link>https://news.example.com/musterstadt/feuerwehr-offene-tuer-1007</link>
+                <guid isPermaLink="true">https://news.example.com/1007</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1007/w268_h201_feuerwehr-offene-tuer.jpg" hspace="5" align="left"/>
+                                                                                                      Mehr als 500 Besucher haben sich auf der Wache umgesehen. Besonders beliebt bei den Kindern: die Fahrt mit der Drehleiter.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1007/w950_h950_feuerwehr-offene-tuer.jpg"
+                                              length="706001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Sat, 17 Jan 2026 04:50:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Mehr als 500 Besucher haben sich auf der Wache umgesehen. Besonders beliebt bei den Kindern: die Fahrt mit der Drehleiter.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1007/w950_h950_feuerwehr-offene-tuer.jpg</news:imageUrl>
+                                                    <news:imageAlt>Kinder an der Drehleiter</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Haushalt der Stadt: Kämmerin rechnet mit einem kleinen Plus</title>
+                                <link>https://news.example.com/musterstadt/haushalt-plus-1008</link>
+                <guid isPermaLink="true">https://news.example.com/1008</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1008/w268_h201_haushalt-plus.jpg" hspace="5" align="left"/>
+                                                                                                      Erstmals seit fünf Jahren soll am Jahresende Geld übrig bleiben. Die Kämmerin warnt trotzdem vor neuen Ausgaben.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1008/w950_h950_haushalt-plus.jpg"
+                                              length="707001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Fri, 16 Jan 2026 17:30:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Erstmals seit fünf Jahren soll am Jahresende Geld übrig bleiben. Die Kämmerin warnt trotzdem vor neuen Ausgaben.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1008/w950_h950_haushalt-plus.jpg</news:imageUrl>
+                                                    <news:imageAlt>Das Rathaus am Abend</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Schulgarten gewinnt Preis für seine Wildblumenwiese</title>
+                                <link>https://news.example.com/musterstadt/schulgarten-preis-1009</link>
+                <guid isPermaLink="true">https://news.example.com/1009</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1009/w268_h201_schulgarten-preis.jpg" hspace="5" align="left"/>
+                                                                                                      Die Grundschule am Park hat den ersten Platz belegt. Auf der Wiese wachsen inzwischen mehr als 40 verschiedene Arten.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1009/w950_h950_schulgarten-preis.jpg"
+                                              length="708001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Jana Probe
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Fri, 16 Jan 2026 14:33:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Die Grundschule am Park hat den ersten Platz belegt. Auf der Wiese wachsen inzwischen mehr als 40 verschiedene Arten.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1009/w950_h950_schulgarten-preis.jpg</news:imageUrl>
+                                                    <news:imageAlt>Die Wiese hinter der Schule</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Bus fährt ab Mai alle zehn Minuten zum Bahnhof</title>
+                                <link>https://news.example.com/musterstadt/bus-takt-bahnhof-1010</link>
+                <guid isPermaLink="true">https://news.example.com/1010</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1010/w268_h201_bus-takt-bahnhof.jpg" hspace="5" align="left"/>
+                                                                                                      Der neue Fahrplan bringt mehr Fahrten am Morgen und am Abend. Eine Haltestelle fällt dafür weg.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1010/w950_h950_bus-takt-bahnhof.jpg"
+                                              length="709001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Fri, 16 Jan 2026 08:00:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Der neue Fahrplan bringt mehr Fahrten am Morgen und am Abend. Eine Haltestelle fällt dafür weg.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1010/w950_h950_bus-takt-bahnhof.jpg</news:imageUrl>
+                                                    <news:imageAlt>Die neue Linie am Bahnhof</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Heimatverein digitalisiert 3000 alte Fotografien</title>
+                                <link>https://news.example.com/musterstadt/heimatverein-fotos-1011</link>
+                <guid isPermaLink="true">https://news.example.com/1011</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1011/w268_h201_heimatverein-fotos.jpg" hspace="5" align="left"/>
+                                                                                                      Zwei Winter lang haben Ehrenamtliche Bilder gescannt und beschriftet. Nun sind sie im Netz zu sehen, die ältesten stammen von 1890.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1011/w950_h950_heimatverein-fotos.jpg"
+                                              length="710001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Fri, 16 Jan 2026 04:50:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Zwei Winter lang haben Ehrenamtliche Bilder gescannt und beschriftet. Nun sind sie im Netz zu sehen, die ältesten stammen von 1890.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1011/w950_h950_heimatverein-fotos.jpg</news:imageUrl>
+                                                    <news:imageAlt>Ein Foto aus der Sammlung</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Sportverein baut Flutlicht auf stromsparende Lampen um</title>
+                                <link>https://news.example.com/musterstadt/sportverein-flutlicht-1012</link>
+                <guid isPermaLink="true">https://news.example.com/1012</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1012/w268_h201_sportverein-flutlicht.jpg" hspace="5" align="left"/>
+                                                                                                      Der Verein ersetzt 24 Scheinwerfer. Der Umbau kostet 48.000 Euro und soll sich in sechs Jahren bezahlt machen.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1012/w950_h950_sportverein-flutlicht.jpg"
+                                              length="711001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Jana Probe
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Thu, 15 Jan 2026 16:00:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Der Verein ersetzt 24 Scheinwerfer. Der Umbau kostet 48.000 Euro und soll sich in sechs Jahren bezahlt machen.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1012/w950_h950_sportverein-flutlicht.jpg</news:imageUrl>
+                                                    <news:imageAlt>Training unter Flutlicht</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Museum zeigt Spielzeug aus vier Generationen</title>
+                                <link>https://news.example.com/musterstadt/museum-spielzeug-1013</link>
+                <guid isPermaLink="true">https://news.example.com/1013</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1013/w268_h201_museum-spielzeug.jpg" hspace="5" align="left"/>
+                                                                                                      Vom Blechauto bis zur Spielkonsole: Die Ausstellung läuft bis Oktober und lebt von Leihgaben der Besucher.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1013/w950_h950_museum-spielzeug.jpg"
+                                              length="712001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Thu, 15 Jan 2026 15:06:21 +0100</pubDate>
+                                                    <news:description><![CDATA[Vom Blechauto bis zur Spielkonsole: Die Ausstellung läuft bis Oktober und lebt von Leihgaben der Besucher.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1013/w950_h950_museum-spielzeug.jpg</news:imageUrl>
+                                                    <news:imageAlt>Blechspielzeug in der Vitrine</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Neuer Spielplatz am Südpark: Kinder durften mitplanen</title>
+                                <link>https://news.example.com/musterstadt/spielplatz-suedpark-1014</link>
+                <guid isPermaLink="true">https://news.example.com/1014</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1014/w268_h201_spielplatz-suedpark.jpg" hspace="5" align="left"/>
+                                                                                                      Eine Seilbahn stand ganz oben auf der Liste. Die Entwürfe der Kinder waren die Grundlage für den Plan des Gartenamts.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1014/w950_h950_spielplatz-suedpark.jpg"
+                                              length="713001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Thu, 15 Jan 2026 10:22:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Eine Seilbahn stand ganz oben auf der Liste. Die Entwürfe der Kinder waren die Grundlage für den Plan des Gartenamts.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1014/w950_h950_spielplatz-suedpark.jpg</news:imageUrl>
+                                                    <news:imageAlt>Der Entwurf für den Spielplatz</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Kreuzung an der Schulstraße bekommt eine Ampel</title>
+                                <link>https://news.example.com/musterstadt/ampel-schulstrasse-1015</link>
+                <guid isPermaLink="true">https://news.example.com/1015</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1015/w268_h201_ampel-schulstrasse.jpg" hspace="5" align="left"/>
+                                                                                                      Nach einer Zählung mit 9000 Autos am Tag hat die Verwaltung entschieden. Die Arbeiten beginnen in den Sommerferien.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1015/w950_h950_ampel-schulstrasse.jpg"
+                                              length="714001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Jana Probe
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Thu, 15 Jan 2026 10:09:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Nach einer Zählung mit 9000 Autos am Tag hat die Verwaltung entschieden. Die Arbeiten beginnen in den Sommerferien.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1015/w950_h950_ampel-schulstrasse.jpg</news:imageUrl>
+                                                    <news:imageAlt>Die Kreuzung an der Schulstraße</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Repair-Café rettet 200 Geräte vor dem Müll</title>
+                                <link>https://news.example.com/musterstadt/repair-cafe-bilanz-1016</link>
+                <guid isPermaLink="true">https://news.example.com/1016</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1016/w268_h201_repair-cafe-bilanz.jpg" hspace="5" align="left"/>
+                                                                                                      Toaster, Radios und eine Nähmaschine von 1955: Die Helfer ziehen nach einem Jahr eine gute Bilanz und suchen Verstärkung.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1016/w950_h950_repair-cafe-bilanz.jpg"
+                                              length="715001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Thu, 15 Jan 2026 04:50:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Toaster, Radios und eine Nähmaschine von 1955: Die Helfer ziehen nach einem Jahr eine gute Bilanz und suchen Verstärkung.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1016/w950_h950_repair-cafe-bilanz.jpg</news:imageUrl>
+                                                    <news:imageAlt>Beim Reparieren im Café</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Chor singt zum 50. Geburtstag vor vollem Haus</title>
+                                <link>https://news.example.com/musterstadt/chor-jubilaeum-1017</link>
+                <guid isPermaLink="true">https://news.example.com/1017</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1017/w268_h201_chor-jubilaeum.jpg" hspace="5" align="left"/>
+                                                                                                      Zum Jubiläum kamen auch 30 frühere Mitglieder auf die Bühne. Das letzte Lied sang der ganze Saal mit.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1017/w950_h950_chor-jubilaeum.jpg"
+                                              length="716001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Thu, 15 Jan 2026 04:50:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Zum Jubiläum kamen auch 30 frühere Mitglieder auf die Bühne. Das letzte Lied sang der ganze Saal mit.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1017/w950_h950_chor-jubilaeum.jpg</news:imageUrl>
+                                                    <news:imageAlt>Der Chor auf der Bühne</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Storchenpaar brütet auf dem alten Schornstein</title>
+                                <link>https://news.example.com/musterstadt/storchenpaar-1018</link>
+                <guid isPermaLink="true">https://news.example.com/1018</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1018/w268_h201_storchenpaar.jpg" hspace="5" align="left"/>
+                                                                                                      Zum ersten Mal seit 1962 nisten wieder Störche in der Stadt. Eine Kamera überträgt das Nest live ins Netz.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1018/w950_h950_storchenpaar.jpg"
+                                              length="717001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Jana Probe
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Wed, 14 Jan 2026 04:50:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Zum ersten Mal seit 1962 nisten wieder Störche in der Stadt. Eine Kamera überträgt das Nest live ins Netz.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1018/w950_h950_storchenpaar.jpg</news:imageUrl>
+                                                    <news:imageAlt>Die Störche auf dem Schornstein</news:imageAlt>
+                            </item>
+                    <item>
+                              <title>Winterfest im Bürgerhaus: „So voll war es noch nie“</title>
+                                <link>https://news.example.com/musterstadt/winterfest-buergerhaus-1019</link>
+                <guid isPermaLink="true">https://news.example.com/1019</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1019/w268_h201_winterfest-buergerhaus.jpg" hspace="5" align="left"/>
+                                                                                                      Mehr als 400 Gäste haben gefeiert. Der Höhepunkt des Abends war der Auftritt der Tanzgruppe – mit drei Zugaben.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1019/w950_h950_winterfest-buergerhaus.jpg"
+                                              length="718001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Erika Beispiel
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Tue, 13 Jan 2026 17:44:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Mehr als 400 Gäste haben gefeiert. Der Höhepunkt des Abends war der Auftritt der Tanzgruppe – mit drei Zugaben.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1019/w950_h950_winterfest-buergerhaus.jpg</news:imageUrl>
+                                            </item>
+                    <item>
+                              <title>Erster Spatenstich für 32 Wohnungen am Güterbahnhof</title>
+                                <link>https://news.example.com/musterstadt/spatenstich-gueterbahnhof-1020</link>
+                <guid isPermaLink="true">https://news.example.com/1020</guid>
+                                                      <description>
+                    <![CDATA[
+                                          <img src="https://news.example.com/imgs/1020/w268_h201_spatenstich-gueterbahnhof.jpg" hspace="5" align="left"/>
+                                                                                                      Auf dem früheren Bahngelände entstehen 32 Wohnungen, die Hälfte davon mit günstiger Miete. Einziehen können die Ersten in zwei Jahren.
+                                        ]]>
+                    </description>
+                                                                                        <enclosure url="https://news.example.com/imgs/1020/w950_h950_spatenstich-gueterbahnhof.jpg"
+                                              length="719001"
+                                               type="image/jpeg" />
+                                                                      <dc:creator>
+                        <![CDATA[
+                        Max Mustermann
+                        ]]>
+                    </dc:creator>
+                                                                            <category>Nachrichten</category>
+                                            <category>Städte</category>
+                                            <category>Musterstadt</category>
+                                                                        <pubDate>Tue, 13 Jan 2026 17:30:00 +0100</pubDate>
+                                                    <news:description><![CDATA[Auf dem früheren Bahngelände entstehen 32 Wohnungen, die Hälfte davon mit günstiger Miete. Einziehen können die Ersten in zwei Jahren.]]></news:description>
+                                                    <news:imageUrl>https://news.example.com/imgs/1020/w950_h950_spatenstich-gueterbahnhof.jpg</news:imageUrl>
+                                                    <news:imageAlt>Der Spatenstich am Güterbahnhof</news:imageAlt>
+                            </item>
+            </channel>
+</rss>

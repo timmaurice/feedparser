@@ -4,8 +4,8 @@
   "has_unique_titles": true,
   "has_unique_dates": false,
   "sensor_config": {
-    "name": "kaarst_feed",
-    "feed_url": "https://rp-online.de/nrw/staedte/kaarst/feed.rss",
+    "name": "local_news",
+    "feed_url": "https://news.example.com/musterstadt/feed.rss",
     "date_format": "%a, %d %b %Y %H:%M:%S",
     "inclusions": ["title", "link", "summary", "image", "published"]
   },

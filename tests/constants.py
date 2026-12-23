@@ -29,10 +29,12 @@ TEST_FEEDS = [
         },
     },
     {
+        # Made up, so there is no live feed the canary could compare it with.
+        "live": False,
         "has_images": True,
         "sensor_config": {
-            "name": "kaarst_feed",
-            "feed_url": "https://rp-online.de/nrw/staedte/kaarst/feed.rss",
+            "name": "local_news",
+            "feed_url": "https://news.example.com/musterstadt/feed.rss",
             "date_format": "%a, %d %b %Y %H:%M:%S",
             "inclusions": ["title", "link", "summary", "image", "published"],
         },
