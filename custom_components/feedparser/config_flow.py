@@ -151,6 +151,12 @@ class FeedparserConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle the initial step."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            # Before the fetch, which can take a minute for a feed that is there
+            # already. The unique id is only set below: a form left open after an
+            # error would otherwise block the URL as "already in progress".
+            self._async_abort_entries_match(
+                {CONF_FEED_URL: user_input[CONF_FEED_URL]},
+            )
             error = await async_validate_feed(self.hass, user_input[CONF_FEED_URL])
             if error:
                 errors["base"] = error
@@ -201,11 +207,10 @@ class FeedparserConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         current_url: str = entry.data[CONF_FEED_URL]
         if user_input is not None:
             url = user_input[CONF_FEED_URL]
-            error = await async_validate_feed(self.hass, url)
-            if error:
-                errors["base"] = error
-            elif self._another_entry_watches(entry, url):
+            if self._another_entry_watches(entry, url):
                 errors["base"] = "already_configured"
+            elif error := await async_validate_feed(self.hass, url):
+                errors["base"] = error
             else:
                 # The unique id is the feed URL. Leaving it behind would let
                 # the entry go on claiming a URL it no longer polls, so adding

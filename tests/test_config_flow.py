@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 import probatio as vol
 import pytest
 from constants import DATA_PATH
+from homeassistant.data_entry_flow import AbortFlow
 from test_config_entry import options_schema
 
 from custom_components.feedparser import config_flow
@@ -421,6 +422,29 @@ def test_reconfigure_refuses_a_url_another_entry_watches(
     assert result["errors"] == {"base": "already_configured"}
     assert entry.data["feed_url"] == FEED_URL
     assert entries.updates == []
+
+
+def test_a_feed_that_is_already_there_is_not_fetched_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test that both forms name a duplicate at once.
+
+    The fetch came first, so a slow feed took up to a minute to say so.
+    """
+    other = FakeEntry("entry-2", {"name": "Other", "feed_url": OTHER_FEED_URL})
+    flow, _ = reconfigure_flow(
+        monkeypatch,
+        FeedparserApiError("fetched"),
+        [an_entry(), other],
+    )
+    result = asyncio.run(flow.async_step_reconfigure({"feed_url": OTHER_FEED_URL}))
+    assert result["errors"] == {"base": "already_configured"}
+
+    flow.context = {"source": "user"}
+    with pytest.raises(AbortFlow, match="already_configured"):
+        asyncio.run(
+            flow.async_step_user({"name": "Again", "feed_url": OTHER_FEED_URL}),
+        )
 
 
 def test_reconfigure_accepts_the_entrys_own_url(
