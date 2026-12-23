@@ -3,23 +3,19 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 from functools import cached_property
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-import yaml
 from constants import (
     DATA_PATH,
     DATE_FORMAT,
     DEFAULT_EXCLUSIONS,
     DEFAULT_INCLUSIONS,
-    TEST_HASS_PATH,
 )
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-yaml.Dumper.ignore_aliases = lambda *args: True  # type: ignore[method-assign] # noqa: ARG005, E501
 
 
 class FeedSource:
@@ -149,32 +145,6 @@ class FeedSource:
         """Generate FeedParserConfig kwargs pointing at the local feed file."""
         return self._common_config | {"feed_url": self.path.absolute().as_uri()}
 
-    @property
-    def ha_config_entry(self: FeedSource) -> dict[str, Any]:
-        """Generate HA config entry."""
-        return self._common_config | {
-            "platform": "feedparser",
-            "feed_url": self.url,
-            "scan_interval": {"seconds": self.sensor_config.scan_interval},
-        }
-
-    @classmethod
-    def gen_ha_sensors_yml_config(
-        cls: type[FeedSource],
-        sensors: list[FeedSource],
-    ) -> str:
-        """Generate HA "sensors" config."""
-        return yaml.dump([s.ha_config_entry for s in sensors])
-
-    @classmethod
-    def create_ha_sensors_config_file(
-        cls: type[FeedSource],
-        sensors: list[FeedSource],
-    ) -> None:
-        """Create HA "sensors" config file."""
-        sensors_yml = TEST_HASS_PATH / "sensors.yaml"
-        sensors_yml.write_text(cls.gen_ha_sensors_yml_config(sensors))
-
 
 class FeedConfig:
     """Feed config class to be used in tests."""
@@ -211,20 +181,6 @@ class FeedConfig:
     def remove_summary_image(self: FeedConfig) -> bool:
         """Return remove_summary_image."""
         return self.raw.get("remove_summary_image", False)
-
-    @property
-    def scan_interval(self: FeedConfig) -> int:
-        """Return scan_interval in seconds."""
-        return int(self.scan_interval_timedelta.total_seconds())
-
-    @property
-    def scan_interval_timedelta(self: FeedConfig) -> timedelta:
-        """Return scan_interval as timedelta."""
-        if scan_interval := self.raw.get("scan_interval"):
-            td = timedelta(**scan_interval)
-        else:
-            td = timedelta(hours=1)
-        return td
 
     @property
     def inclusions(self: FeedConfig) -> list:

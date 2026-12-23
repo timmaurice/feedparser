@@ -88,8 +88,6 @@ A `docker-compose.yml` file is provided for running a local, isolated Home Assis
     docker restart ha-feedparser-test
     ```
 
-The legacy `run-hass.sh` script still starts a native (non-Docker) instance against `test_hass/` if a container is not wanted.
-
 ## Releasing
 
 Versions are managed by `bumpver` (`[tool.bumpver]` in `pyproject.toml`, and in the `dev` extra),

@@ -37,9 +37,6 @@ dev = [
   "mypy",
   "ruff",
   "types-python-dateutil",
-  "types-PyYAML",
-  "types-requests",
-  "pyyaml",
   "bumpver"
 ]
 
