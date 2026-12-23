@@ -19,7 +19,6 @@ from custom_components.feedparser.config_flow import (
     async_validate_feed,
 )
 from custom_components.feedparser.const import CONF_SHOW_TOPN, MIN_TOPN
-from custom_components.feedparser.parser import is_parsable_feed
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -144,12 +143,24 @@ def test_a_rejected_url_is_logged_without_its_token(
     assert "hunter2" not in caplog.text
 
 
-def test_is_parsable_feed_accepts_the_fixtures() -> None:
+def test_every_fixture_is_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
     """Test the feed check against every feed the suite ships."""
     fixtures = sorted(DATA_PATH.glob("*.xml"))
     assert fixtures
     for fixture in fixtures:
-        assert is_parsable_feed(fixture.read_bytes()), fixture.name
+        assert validate(monkeypatch, fixture.read_bytes()) is None, fixture.name
+
+
+def test_a_feed_every_poll_would_refuse_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test that the flow uses the poll's rule.
+
+    A feed cut off inside its first item has a version, which was all the flow
+    asked for, so it became an entry that never set up.
+    """
+    cut_off = b'<rss version="2.0"><channel><title>T</title><item'
+    assert validate(monkeypatch, cut_off) == "invalid_feed"
 
 
 def user_schema() -> vol.Schema:

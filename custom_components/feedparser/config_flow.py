@@ -42,7 +42,7 @@ from .const import (
     as_field_list,
 )
 from .diagnostics import redact_url
-from .parser import is_parsable_feed
+from .parser import NotAFeedError, read_feed
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -127,8 +127,10 @@ async def async_validate_feed(hass: HomeAssistant, url: str) -> str | None:
         return "unknown"
 
     # feedparser is CPU bound and a feed can be large, so keep it off the loop.
-    if not await hass.async_add_executor_job(is_parsable_feed, content):
-        _LOGGER.debug("%s was reachable but is not a feed", redact_url(url))
+    try:
+        await hass.async_add_executor_job(read_feed, content, redact_url(url))
+    except NotAFeedError as err:
+        _LOGGER.debug("%s", err)
         return "invalid_feed"
     return None
 

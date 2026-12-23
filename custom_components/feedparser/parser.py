@@ -108,8 +108,11 @@ class NotAFeedError(Exception):
     """Raised when a response has no entries and no feed version."""
 
 
-def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
-    """Parse raw feed content into channel info and entries."""
+def read_feed(content: bytes | str, name: str) -> FeedParserDict:
+    """Return the feed in `content`, or raise NotAFeedError.
+
+    The one answer to "is this a feed?", for the config flow and for every poll.
+    """
     parsed_feed: FeedParserDict = feedparser.parse(content)
 
     # A challenge page, a captive portal or an empty body comes with a 200 too.
@@ -117,13 +120,19 @@ def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
     # entries. A real empty feed has a version, so it shows 0 - even when it is
     # `bozo` for a small error like an `&nbsp;` entity, which is common.
     # A download cut off inside its first item tag has a version but is broken.
+    # The `<items>` list of an RSS 1.0 feed is no such tag, an empty one has it.
     raw = (content if isinstance(content, bytes) else content.encode()).lower()
-    cut_off = parsed_feed.bozo and (b"<item" in raw or b"<entry" in raw)
+    cut_off = parsed_feed.bozo and re.search(rb"<(item|entry)\b", raw)
     if not parsed_feed.entries and (not parsed_feed.get("version") or cut_off):
         reason = parsed_feed.get("bozo_exception") or "no feed version"
-        msg = f"Feed {config.name}: the response is not a feed ({reason})"
+        msg = f"Feed {name}: the response is not a feed ({reason})"
         raise NotAFeedError(msg)
+    return parsed_feed
 
+
+def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
+    """Parse raw feed content into channel info and entries."""
+    parsed_feed = read_feed(content, config.name)
     channel = generate_channel_info(parsed_feed.feed, config)
 
     if not parsed_feed.entries:
@@ -168,21 +177,6 @@ def parse_feed(content: bytes | str, config: FeedParserConfig) -> ParsedFeed:
     )
     _warn_if_oversized(channel, entries, config)
     return ParsedFeed(channel=channel, entries=entries, native_value=len(entries))
-
-
-def is_parsable_feed(content: bytes | str) -> bool:
-    """Return whether `content` actually is an RSS/Atom feed.
-
-    A reachable URL is not a feed URL. Pointed at an ordinary web page,
-    feedparser returns a result with an empty `version` and no entries instead
-    of raising, which used to give a config entry whose sensor sits at 0 and
-    logs "No entries found" on every poll. The `version` is what feedparser
-    derives from the root element (`rss20`, `atom10`, ...), so it is the field
-    that tells a feed from a page; entries are accepted as well for the rare
-    feed whose flavour it cannot name.
-    """
-    parsed: FeedParserDict = feedparser.parse(content)
-    return bool(parsed.get("version") or parsed.get("entries"))
 
 
 def _cut_index(value: str, limit: int) -> int:
